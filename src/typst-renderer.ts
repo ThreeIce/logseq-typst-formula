@@ -4,7 +4,7 @@ import rendererWasmUrl from "@myriaddreamin/typst-ts-renderer/pkg/typst_ts_rende
 import { buildTypstMathDocument } from "./typst-block";
 
 export interface RenderTypstFormulaOptions {
-  textSizeEm?: number;
+  textSizePt?: number;
 }
 
 $typst.setCompilerInitOptions({

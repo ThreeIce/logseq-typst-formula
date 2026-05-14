@@ -31,6 +31,12 @@ describe("buildTypstMathDocument", () => {
       "$ x^2 + y^2 = z^2 $",
     );
   });
+
+  it("uses a point font size", () => {
+    expect(buildTypstMathDocument("x", { textSizePt: 24 })).toContain(
+      "#set text(size: 24.0pt)",
+    );
+  });
 });
 
 describe("html and error formatting", () => {

@@ -34,18 +34,17 @@ type BlockTagLike = {
 type UnknownRecord = Record<string, unknown>;
 
 type PluginSettings = {
-  formulaScale?: number;
+  formulaFontSizePt?: number;
 };
 
-const DEFAULT_FORMULA_SCALE = 120;
+const DEFAULT_FORMULA_FONT_SIZE_PT = 20;
 const SETTINGS_SCHEMA: SettingSchemaDesc[] = [
   {
-    key: "formulaScale",
+    key: "formulaFontSizePt",
     type: "number",
-    default: DEFAULT_FORMULA_SCALE,
-    title: "Formula Size",
-    description: "Typst formula size as a percentage. Recommended range: 80-200.",
-    inputAs: "range",
+    default: DEFAULT_FORMULA_FONT_SIZE_PT,
+    title: "Formula Font Size (pt)",
+    description: "Typst formula font size in points. Try 20, 24, or 28.",
   },
 ];
 
@@ -427,18 +426,14 @@ function clampNumber(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
 }
 
-function getFormulaScale(): number {
-  const raw = (logseq.settings as PluginSettings | undefined)?.formulaScale;
+function getFormulaFontSizePt(): number {
+  const raw = (logseq.settings as PluginSettings | undefined)?.formulaFontSizePt;
   const numeric = typeof raw === "number" ? raw : Number(raw);
   if (!Number.isFinite(numeric)) {
-    return DEFAULT_FORMULA_SCALE;
+    return DEFAULT_FORMULA_FONT_SIZE_PT;
   }
 
-  return clampNumber(numeric, 80, 200);
-}
-
-function getFormulaTextSizeEm(): number {
-  return getFormulaScale() / 100;
+  return clampNumber(numeric, 8, 96);
 }
 
 async function renderBlock(blockUuid: string, content: string): Promise<void> {
@@ -473,7 +468,7 @@ async function renderBlock(blockUuid: string, content: string): Promise<void> {
 
   try {
     const svg = await renderTypstFormulaToSvg(formula, {
-      textSizeEm: getFormulaTextSizeEm(),
+      textSizePt: getFormulaFontSizePt(),
     });
     if (renderTokenByBlockUuid.get(blockUuid) !== renderToken) {
       return;
@@ -555,13 +550,13 @@ function registerTypstBlockRenderer(): boolean {
       | { status: "error"; message: string };
 
     const [state, setState] = ReactApi.useState<RenderState>({ status: "loading" });
-    const [textSizeEm, setTextSizeEm] = ReactApi.useState(getFormulaTextSizeEm());
+    const [textSizePt, setTextSizePt] = ReactApi.useState(getFormulaFontSizePt());
 
     ReactApi.useEffect(() => {
       let cancelled = false;
       setState({ status: "loading" });
 
-      void renderTypstFormulaToSvg(props.formula, { textSizeEm })
+      void renderTypstFormulaToSvg(props.formula, { textSizePt })
         .then((svg) => {
           if (!cancelled) {
             setState({ status: "success", svg });
@@ -576,11 +571,11 @@ function registerTypstBlockRenderer(): boolean {
       return () => {
         cancelled = true;
       };
-    }, [props.formula, textSizeEm]);
+    }, [props.formula, textSizePt]);
 
     ReactApi.useEffect(() => {
       const off = logseq.onSettingsChanged(() => {
-        setTextSizeEm(getFormulaTextSizeEm());
+        setTextSizePt(getFormulaFontSizePt());
       });
 
       return () => {

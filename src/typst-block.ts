@@ -25,18 +25,18 @@ export function extractTypstFormula(content: string): TypstBlockFormula | null {
 }
 
 export interface TypstMathDocumentOptions {
-  textSizeEm?: number;
+  textSizePt?: number;
 }
 
 export function buildTypstMathDocument(
   formula: string,
   options: TypstMathDocumentOptions = {},
 ): string {
-  const textSizeEm = options.textSizeEm ?? 1.2;
+  const textSizePt = options.textSizePt ?? 20;
 
   return [
     "#set page(width: auto, height: auto, margin: 0pt)",
-    `#set text(size: ${textSizeEm.toFixed(2)}em)`,
+    `#set text(size: ${textSizePt.toFixed(1)}pt)`,
     "#align(center)[",
     `$ ${formula} $`,
     "]",
