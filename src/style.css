@@ -1,0 +1,60 @@
+.typst-formula-root {
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  margin: 0.35rem 0;
+  color: var(--ls-primary-text-color, #1f2933);
+}
+
+.typst-formula-root svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.typst-formula-renderer {
+  width: 100%;
+}
+
+.typst-formula-loading {
+  color: var(--ls-secondary-text-color, #6b7280);
+  font-size: 0.85rem;
+}
+
+.typst-formula-error {
+  display: block;
+  max-width: 100%;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid rgba(220, 38, 38, 0.35);
+  border-radius: 6px;
+  background: rgba(220, 38, 38, 0.08);
+  color: var(--ls-primary-text-color, #1f2933);
+}
+
+.typst-formula-error-title {
+  margin-bottom: 0.35rem;
+  color: #b91c1c;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.typst-formula-error pre {
+  margin: 0;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.ls-block:has(.typst-formula-root):not(:focus-within)
+  > .block-main-container
+  .block-content-inner {
+  display: none !important;
+}
+
+.ls-block:has(.typst-formula-root):not(:focus-within) .block-body {
+  display: none !important;
+}

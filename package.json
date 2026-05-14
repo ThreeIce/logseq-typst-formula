@@ -1,0 +1,50 @@
+{
+  "name": "logseq-typst-formula",
+  "version": "0.1.0",
+  "description": "Render Logseq blocks tagged with #Typst as Typst math formulas.",
+  "type": "module",
+  "main": "dist/index.html",
+  "web": true,
+  "supportsDBOnly": true,
+  "effect": true,
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "test": "vitest run",
+    "validate:typst": "node scripts/validate-typst-render.mjs"
+  },
+  "keywords": [
+    "logseq",
+    "logseq-plugin",
+    "typst",
+    "formula",
+    "math"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@logseq/libs": "^0.3.3",
+    "@myriaddreamin/typst-ts-renderer": "^0.6.1-rc3",
+    "@myriaddreamin/typst-ts-web-compiler": "^0.6.1-rc3",
+    "@myriaddreamin/typst.ts": "^0.6.1-rc3"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.4",
+    "vitest": "^4.0.13"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  },
+  "logseq": {
+    "id": "logseq-typst-formula",
+    "title": "Typst Formula",
+    "main": "dist/index.html",
+    "icon": "icon.svg",
+    "effect": true,
+    "minSDKVersion": "0.3.2"
+  }
+}

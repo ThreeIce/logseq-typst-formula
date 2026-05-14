@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Typst Formula">
+  <rect width="128" height="128" rx="24" fill="#111827"/>
+  <path d="M26 38h76v12H72v48H56V50H26z" fill="#f9fafb"/>
+  <path d="M28 88c12-19 22-28 32-28 8 0 14 6 20 18 4 8 8 12 14 12 4 0 8-2 12-6l6 9c-7 7-13 10-20 10-10 0-17-6-23-19-4-8-7-11-11-11-6 0-13 7-22 22z" fill="#38bdf8"/>
+</svg>
