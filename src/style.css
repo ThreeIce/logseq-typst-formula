@@ -14,10 +14,6 @@
   margin: 0 auto;
 }
 
-.typst-formula-renderer {
-  width: 100%;
-}
-
 .typst-formula-loading {
   color: var(--ls-secondary-text-color, #6b7280);
   font-size: 0.85rem;
@@ -47,14 +43,4 @@
   word-break: break-word;
   font-size: 0.78rem;
   line-height: 1.45;
-}
-
-.ls-block:has(.typst-formula-root):not(:focus-within)
-  > .block-main-container
-  .block-content-inner {
-  display: none !important;
-}
-
-.ls-block:has(.typst-formula-root):not(:focus-within) .block-body {
-  display: none !important;
 }
