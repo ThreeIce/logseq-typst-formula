@@ -1,5 +1,9 @@
 import "@logseq/libs";
-import type { BlockEntity, PageEntity } from "@logseq/libs/dist/LSPlugin";
+import type {
+  BlockEntity,
+  PageEntity,
+  SettingSchemaDesc,
+} from "@logseq/libs/dist/LSPlugin";
 import styles from "./style.css?inline";
 import {
   escapeHtml,
@@ -28,6 +32,22 @@ type BlockTagLike = {
 };
 
 type UnknownRecord = Record<string, unknown>;
+
+type PluginSettings = {
+  formulaScale?: number;
+};
+
+const DEFAULT_FORMULA_SCALE = 120;
+const SETTINGS_SCHEMA: SettingSchemaDesc[] = [
+  {
+    key: "formulaScale",
+    type: "number",
+    default: DEFAULT_FORMULA_SCALE,
+    title: "Formula Size",
+    description: "Typst formula size as a percentage. Recommended range: 80-200.",
+    inputAs: "range",
+  },
+];
 
 const renderTokenByBlockUuid = new Map<string, number>();
 const renderedBlockUuids = new Set<string>();
@@ -403,6 +423,24 @@ function getFormulaContent(content: string): string {
   return extractTypstFormula(content)?.formula ?? content.trim();
 }
 
+function clampNumber(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+function getFormulaScale(): number {
+  const raw = (logseq.settings as PluginSettings | undefined)?.formulaScale;
+  const numeric = typeof raw === "number" ? raw : Number(raw);
+  if (!Number.isFinite(numeric)) {
+    return DEFAULT_FORMULA_SCALE;
+  }
+
+  return clampNumber(numeric, 80, 200);
+}
+
+function getFormulaTextSizeEm(): number {
+  return getFormulaScale() / 100;
+}
+
 async function renderBlock(blockUuid: string, content: string): Promise<void> {
   const formula = getFormulaContent(content);
 
@@ -434,7 +472,9 @@ async function renderBlock(blockUuid: string, content: string): Promise<void> {
   }
 
   try {
-    const svg = await renderTypstFormulaToSvg(formula);
+    const svg = await renderTypstFormulaToSvg(formula, {
+      textSizeEm: getFormulaTextSizeEm(),
+    });
     if (renderTokenByBlockUuid.get(blockUuid) !== renderToken) {
       return;
     }
@@ -515,12 +555,13 @@ function registerTypstBlockRenderer(): boolean {
       | { status: "error"; message: string };
 
     const [state, setState] = ReactApi.useState<RenderState>({ status: "loading" });
+    const [textSizeEm, setTextSizeEm] = ReactApi.useState(getFormulaTextSizeEm());
 
     ReactApi.useEffect(() => {
       let cancelled = false;
       setState({ status: "loading" });
 
-      void renderTypstFormulaToSvg(props.formula)
+      void renderTypstFormulaToSvg(props.formula, { textSizeEm })
         .then((svg) => {
           if (!cancelled) {
             setState({ status: "success", svg });
@@ -535,7 +576,17 @@ function registerTypstBlockRenderer(): boolean {
       return () => {
         cancelled = true;
       };
-    }, [props.formula]);
+    }, [props.formula, textSizeEm]);
+
+    ReactApi.useEffect(() => {
+      const off = logseq.onSettingsChanged(() => {
+        setTextSizeEm(getFormulaTextSizeEm());
+      });
+
+      return () => {
+        off?.();
+      };
+    }, []);
 
     if (state.status === "loading") {
       return ReactApi.createElement(
@@ -790,6 +841,7 @@ function scheduleScan(delay = 300): void {
 async function main(): Promise<void> {
   console.info("[logseq-typst-formula] Plugin loaded");
 
+  logseq.useSettingsSchema(SETTINGS_SCHEMA);
   logseq.provideStyle(styles);
   registerTypstBlockRenderer();
 
@@ -803,6 +855,7 @@ async function main(): Promise<void> {
       scheduleScan(300);
     }
   });
+  logseq.onSettingsChanged(() => scheduleScan(100));
 
   logseq.beforeunload(async () => {
     if (scanTimer !== undefined) {

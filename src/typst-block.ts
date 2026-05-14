@@ -24,10 +24,19 @@ export function extractTypstFormula(content: string): TypstBlockFormula | null {
   };
 }
 
-export function buildTypstMathDocument(formula: string): string {
+export interface TypstMathDocumentOptions {
+  textSizeEm?: number;
+}
+
+export function buildTypstMathDocument(
+  formula: string,
+  options: TypstMathDocumentOptions = {},
+): string {
+  const textSizeEm = options.textSizeEm ?? 1.2;
+
   return [
     "#set page(width: auto, height: auto, margin: 0pt)",
-    "#set text(size: 1.08em)",
+    `#set text(size: ${textSizeEm.toFixed(2)}em)`,
     "#align(center)[",
     `$ ${formula} $`,
     "]",
