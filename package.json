@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "validate:typst": "node scripts/validate-typst-render.mjs"
   },
@@ -26,10 +27,7 @@
   "bugs": {
     "url": "https://github.com/ThreeIce/logseq-typst-formula/issues"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/ThreeIce/logseq-typst-formula.git"
-  },
+  "repository": "https://github.com/ThreeIce/logseq-typst-formula",
   "engines": {
     "node": ">=20"
   },
