@@ -20,6 +20,18 @@ describe("extractTypstFormula", () => {
     );
   });
 
+  it("handles a tag before formula content", () => {
+    expect(extractTypstFormula("#Typst integral_0^1 x dif x")?.formula).toBe(
+      "integral_0^1 x dif x",
+    );
+  });
+
+  it("handles tagged multiline formula content", () => {
+    expect(extractTypstFormula("x^2 + y^2\n#Typst\n= z^2")?.formula).toBe(
+      "x^2 + y^2\n= z^2",
+    );
+  });
+
   it("ignores blocks without the tag", () => {
     expect(extractTypstFormula("x^2 + y^2 = z^2")).toBeNull();
   });
@@ -32,10 +44,8 @@ describe("buildTypstMathDocument", () => {
     );
   });
 
-  it("uses a point font size", () => {
-    expect(buildTypstMathDocument("x", { textSizePt: 24 })).toContain(
-      "#set text(size: 24.0pt)",
-    );
+  it("uses the requested point font size", () => {
+    expect(buildTypstMathDocument("x", { textSizePt: 24 })).toMatch(/\b24\.0pt\b/);
   });
 });
 

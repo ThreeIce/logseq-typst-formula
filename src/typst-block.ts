@@ -1,4 +1,5 @@
 const TYPST_TAG = /(^|\s)#(?:Typst|\[\[Typst\]\])(?=$|\s)/gi;
+const STANDALONE_TYPST_TAG_LINE = /^[ \t]*#(?:Typst|\[\[Typst\]\])[ \t]*(?:\r?\n|$)/gim;
 
 export interface TypstBlockFormula {
   formula: string;
@@ -12,12 +13,15 @@ export function extractTypstFormula(content: string): TypstBlockFormula | null {
   }
 
   TYPST_TAG.lastIndex = 0;
+  STANDALONE_TYPST_TAG_LINE.lastIndex = 0;
   const formula = content
+    .replace(STANDALONE_TYPST_TAG_LINE, "")
     .replace(TYPST_TAG, "$1")
     .replace(/[ \t]+$/gm, "")
     .trim();
 
   TYPST_TAG.lastIndex = 0;
+  STANDALONE_TYPST_TAG_LINE.lastIndex = 0;
   return {
     formula,
     original: content,

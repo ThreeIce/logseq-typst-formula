@@ -239,8 +239,7 @@ async function getTypstCandidateBlock(
     if (extractTypstFormula(content)) {
       return { uuid, content };
     }
-  } catch (error) {
-    console.debug("[logseq-typst-formula] getBlock skipped", uuid, error);
+  } catch {
   }
 
   if (extractTypstFormula(fallbackContent)) {
@@ -397,8 +396,7 @@ async function hasMountedBlockContent(blockUuid: string): Promise<boolean> {
     }
 
     return Boolean(await queryElementById(blockContentId(blockUuid)));
-  } catch (error) {
-    console.debug("[logseq-typst-formula] target probe skipped", blockUuid, error);
+  } catch {
     return true;
   }
 }
@@ -440,11 +438,6 @@ async function renderBlock(blockUuid: string, content: string): Promise<void> {
   const formula = getFormulaContent(content);
 
   if (!(await hasMountedBlockContent(blockUuid))) {
-    console.info("[logseq-typst-formula] skip unmounted block target", {
-      blockUuid,
-      target: blockContentPath(blockUuid),
-      contentPreview: content.slice(0, 80),
-    });
     return;
   }
 
@@ -537,7 +530,6 @@ function registerTypstBlockRenderer(): boolean {
 
   const React = experiments?.React;
   if (!experiments?.registerBlockRenderer || !React) {
-    console.info("[logseq-typst-formula] block renderer API unavailable");
     return false;
   }
 
@@ -631,7 +623,6 @@ function registerTypstBlockRenderer(): boolean {
   });
 
   blockRendererRegistered = true;
-  console.info("[logseq-typst-formula] block renderer registered");
   return true;
 }
 
@@ -653,8 +644,7 @@ async function getTypstTagObjectCandidates(): Promise<CandidateBlock[]> {
           content: rawBlockContent(block),
         });
       }
-    } catch (error) {
-      console.debug("[logseq-typst-formula] getTagObjects skipped", tagName, error);
+    } catch {
     }
   }
 
@@ -704,8 +694,7 @@ async function getTypstDatascriptCandidates(): Promise<CandidateBlock[]> {
           });
         }
       }
-    } catch (error) {
-      console.debug("[logseq-typst-formula] datascript query skipped", error);
+    } catch {
     }
   }
 
@@ -726,8 +715,7 @@ async function getTypstDslCandidates(): Promise<CandidateBlock[]> {
           });
         }
       }
-    } catch (error) {
-      console.debug("[logseq-typst-formula] DSL query skipped", query, error);
+    } catch {
     }
   }
 
@@ -750,11 +738,7 @@ async function getCurrentPageIdentity(): Promise<string | null> {
 }
 
 async function scanCurrentPage(): Promise<void> {
-  const seen = new Set<string>();
   const candidates = new Map<string, CandidateBlock>();
-  let tagObjectCount = 0;
-  let datascriptCount = 0;
-  let dslCount = 0;
 
   try {
     const page = await getCurrentPageIdentity();
@@ -762,15 +746,13 @@ async function scanCurrentPage(): Promise<void> {
 
     try {
       trees.push(await logseq.Editor.getCurrentPageBlocksTree());
-    } catch (error) {
-      console.debug("[logseq-typst-formula] current page tree skipped", error);
+    } catch {
     }
 
     if (page) {
       try {
         trees.push(await logseq.Editor.getPageBlocksTree(page));
-      } catch (error) {
-        console.debug("[logseq-typst-formula] page tree skipped", error);
+      } catch {
       }
     }
 
@@ -778,7 +760,6 @@ async function scanCurrentPage(): Promise<void> {
     for (const node of currentNodes) {
       const content = node.title ?? node.content ?? "";
       const candidate = await getTypstCandidateBlock(node.uuid, content);
-      seen.add(node.uuid);
 
       if (candidate) {
         candidates.set(candidate.uuid, candidate);
@@ -786,33 +767,19 @@ async function scanCurrentPage(): Promise<void> {
     }
 
     const tagObjectCandidates = await getTypstTagObjectCandidates();
-    tagObjectCount = tagObjectCandidates.length;
     for (const candidate of tagObjectCandidates) {
       candidates.set(candidate.uuid, candidate);
     }
 
     const datascriptCandidates = await getTypstDatascriptCandidates();
-    datascriptCount = datascriptCandidates.length;
     for (const candidate of datascriptCandidates) {
       candidates.set(candidate.uuid, candidate);
     }
 
     const dslCandidates = await getTypstDslCandidates();
-    dslCount = dslCandidates.length;
     for (const candidate of dslCandidates) {
       candidates.set(candidate.uuid, candidate);
     }
-
-    console.info(
-      "[logseq-typst-formula] scan",
-      {
-        visibleBlocks: seen.size,
-        tagObjectBlocks: tagObjectCount,
-        datascriptBlocks: datascriptCount,
-        dslBlocks: dslCount,
-        typstBlocks: candidates.size,
-      },
-    );
   } catch (error) {
     console.warn("[logseq-typst-formula] scan error", error);
   }
@@ -834,8 +801,6 @@ function scheduleScan(delay = 300): void {
 }
 
 async function main(): Promise<void> {
-  console.info("[logseq-typst-formula] Plugin loaded");
-
   logseq.useSettingsSchema(SETTINGS_SCHEMA);
   logseq.provideStyle(styles);
   registerTypstBlockRenderer();
