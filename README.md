@@ -1,6 +1,8 @@
 # Logseq Typst Formula
 
-Local Logseq plugin that renders blocks tagged with `#Typst` as centered Typst math formulas.
+Render Logseq blocks tagged with `#Typst` as centered Typst math formulas.
+
+> DB graphs only (`supportsDBOnly: true`).
 
 ## Requirements
 
@@ -25,7 +27,7 @@ Write a normal block and add the `#Typst` tag:
 x^2 + y^2 = z^2 #Typst
 ```
 
-The plugin removes only the `#Typst` tag from the rendered formula input, internally wraps the remaining block text in a Typst math context, renders it to SVG, and centers the result at the block.
+The plugin removes only the `#Typst` tag from the rendered formula input, wraps the remaining block text in a Typst math context, renders it to SVG, and centers the result at the block.
 
 The Logseq page-reference tag form is also accepted:
 
@@ -46,11 +48,13 @@ Blocks without `#Typst` are ignored.
 
 The plugin manifest lives in `package.json`; `main` points to `dist/index.html`.
 
-After rebuilding, disable and re-enable the local plugin or remove and load it again. In DevTools, the plugin should log:
+After rebuilding, disable and re-enable the local plugin or remove and load it again.
 
-```text
-[logseq-typst-formula] Plugin loaded
-```
+## Settings
+
+| Setting                | Default | Description                          |
+| ---------------------- | ------- | ------------------------------------ |
+| Formula Font Size (pt) | 20      | Typst formula font size in points.   |
 
 ## Error Handling
 
@@ -77,7 +81,7 @@ Manual checks in Logseq:
 - `x^2 + y^2 = z^2 #Typst` renders as a centered formula.
 - `x^2 + y^2 = z^2` remains a normal block.
 - Invalid Typst math displays a readable error message.
-- Editing a tagged block, switching pages, or returning to a page refreshes the rendered formula.
+- Editing a tagged block through Logseq's plugin renderer toggle shows the original block content.
 
 ## Notes
 

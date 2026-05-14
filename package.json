@@ -20,8 +20,20 @@
     "formula",
     "math"
   ],
-  "author": "",
+  "author": "ThreeIce",
   "license": "MIT",
+  "homepage": "https://github.com/ThreeIce/logseq-typst-formula#readme",
+  "bugs": {
+    "url": "https://github.com/ThreeIce/logseq-typst-formula/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ThreeIce/logseq-typst-formula.git"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@10.33.0",
   "dependencies": {
     "@logseq/libs": "^0.3.3",
     "@myriaddreamin/typst-ts-renderer": "^0.6.1-rc3",
@@ -42,8 +54,9 @@
   "logseq": {
     "id": "logseq-typst-formula",
     "title": "Typst Formula",
+    "description": "Render Logseq blocks tagged with #Typst as centered Typst math formulas.",
     "main": "dist/index.html",
-    "icon": "icon.svg",
+    "icon": "./icon.svg",
     "effect": true,
     "minSDKVersion": "0.3.2"
   }
