@@ -30,6 +30,7 @@ export function extractTypstFormula(content: string): TypstBlockFormula | null {
 
 export interface TypstMathDocumentOptions {
   textSizePt?: number;
+  displayMode?: boolean;
 }
 
 export function buildTypstMathDocument(
@@ -37,13 +38,23 @@ export function buildTypstMathDocument(
   options: TypstMathDocumentOptions = {},
 ): string {
   const textSizePt = options.textSizePt ?? 20;
+  const displayMode = options.displayMode ?? true;
+
+  if (displayMode) {
+    return [
+      "#set page(width: auto, height: auto, margin: 0pt)",
+      `#set text(size: ${textSizePt.toFixed(1)}pt)`,
+      "#align(center)[",
+      `$ ${formula} $`,
+      "]",
+      "",
+    ].join("\n");
+  }
 
   return [
     "#set page(width: auto, height: auto, margin: 0pt)",
     `#set text(size: ${textSizePt.toFixed(1)}pt)`,
-    "#align(center)[",
-    `$ ${formula} $`,
-    "]",
+    `$${formula}$`,
     "",
   ].join("\n");
 }

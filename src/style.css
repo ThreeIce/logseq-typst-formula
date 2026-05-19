@@ -5,6 +5,7 @@
   width: 100%;
   margin: 0.35rem 0;
   color: var(--ls-primary-text-color, #1f2933);
+  cursor: pointer;
 }
 
 .typst-formula-root svg {
@@ -43,4 +44,35 @@
   word-break: break-word;
   font-size: 0.78rem;
   line-height: 1.45;
+}
+
+/* KaTeX hijack styles */
+.typst-hijack-loading {
+  opacity: 0.5;
+}
+
+.typst-hijack-success svg {
+  display: inline-block;
+  max-width: 100%;
+}
+
+.typst-hijack-display {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.typst-hijack-display svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.typst-hijack-error {
+  color: #b91c1c;
+}
+
+.typst-hijack-error-msg {
+  text-decoration: underline wavy #b91c1c;
+  cursor: help;
 }

@@ -5,6 +5,7 @@ import { buildTypstMathDocument } from "./typst-block";
 
 export interface RenderTypstFormulaOptions {
   textSizePt?: number;
+  displayMode?: boolean;
 }
 
 $typst.setCompilerInitOptions({

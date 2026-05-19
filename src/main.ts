@@ -6,21 +6,44 @@ import {
   formatRenderError,
 } from "./typst-block";
 import { renderTypstFormulaToSvg } from "./typst-renderer";
+import { registerKatexEnhancer, patchSvgDimensions } from "./katex-enhancer";
 
 type UnknownRecord = Record<string, unknown>;
 
+type RenderEngine = "typst" | "katex";
+
 type PluginSettings = {
   formulaFontSizePt?: number;
+  inlineFontSizePt?: number;
+  defaultEngine?: RenderEngine;
 };
 
 const DEFAULT_FORMULA_FONT_SIZE_PT = 20;
+const DEFAULT_INLINE_FONT_SIZE_PT = 16;
 const SETTINGS_SCHEMA: SettingSchemaDesc[] = [
+  {
+    key: "defaultEngine",
+    type: "enum",
+    default: "typst",
+    title: "Default Render Engine",
+    description:
+      "The primary engine for formula rendering. If it fails, the other engine is used as fallback.",
+    enumChoices: ["typst", "katex"],
+    enumPicker: "radio",
+  },
   {
     key: "formulaFontSizePt",
     type: "number",
     default: DEFAULT_FORMULA_FONT_SIZE_PT,
-    title: "Formula Font Size (pt)",
-    description: "Typst formula font size in points. Try 20, 24, or 28.",
+    title: "Display Formula Font Size (pt)",
+    description: "Font size for block/display formulas ($$...$$). Try 20, 24, or 28.",
+  },
+  {
+    key: "inlineFontSizePt",
+    type: "number",
+    default: DEFAULT_INLINE_FONT_SIZE_PT,
+    title: "Inline Formula Font Size (pt)",
+    description: "Font size for inline formulas ($...$). Try 12, 14, or 16.",
   },
 ];
 
@@ -92,6 +115,16 @@ function getFormulaFontSizePt(): number {
   }
 
   return clampNumber(numeric, 8, 96);
+}
+
+function getInlineFontSizePt(): number {
+  const raw = (logseq.settings as PluginSettings | undefined)?.inlineFontSizePt;
+  const numeric = typeof raw === "number" ? raw : Number(raw);
+  if (!Number.isFinite(numeric)) {
+    return DEFAULT_INLINE_FONT_SIZE_PT;
+  }
+
+  return clampNumber(numeric, 6, 72);
 }
 
 type BlockRendererProps = {
@@ -170,7 +203,7 @@ function registerTypstBlockRenderer(): boolean {
       void renderTypstFormulaToSvg(props.formula, { textSizePt })
         .then((svg) => {
           if (!cancelled) {
-            setState({ status: "success", svg });
+            setState({ status: "success", svg: patchSvgDimensions(svg) });
           }
         })
         .catch((error) => {
@@ -194,12 +227,19 @@ function registerTypstBlockRenderer(): boolean {
       };
     }, []);
 
+    const handleClick = () => {
+      if (props.blockId) {
+        logseq.Editor.editBlock(props.blockId);
+      }
+    };
+
     if (state.status === "loading") {
       return ReactApi.createElement(
         "div",
         {
           className: "typst-formula-root typst-formula-loading",
           "data-block-uuid": props.blockId,
+          onClick: handleClick,
         },
         "Rendering Typst...",
       );
@@ -211,6 +251,7 @@ function registerTypstBlockRenderer(): boolean {
         {
           className: "typst-formula-root typst-formula-error",
           "data-block-uuid": props.blockId,
+          onClick: handleClick,
         },
         [
           ReactApi.createElement(
@@ -226,6 +267,7 @@ function registerTypstBlockRenderer(): boolean {
     return ReactApi.createElement("div", {
       className: "typst-formula-root typst-formula-success",
       "data-block-uuid": props.blockId,
+      onClick: handleClick,
       dangerouslySetInnerHTML: { __html: state.svg },
     });
   }
@@ -249,6 +291,12 @@ async function main(): Promise<void> {
   logseq.useSettingsSchema(SETTINGS_SCHEMA);
   logseq.provideStyle(styles);
   registerTypstBlockRenderer();
+  registerKatexEnhancer({
+    getDefaultEngine: () =>
+      ((logseq.settings as PluginSettings | undefined)?.defaultEngine as RenderEngine) ?? "typst",
+    getDisplaySizePt: getFormulaFontSizePt,
+    getInlineSizePt: getInlineFontSizePt,
+  });
 }
 
 logseq.ready(main).catch((error) => {

@@ -1,12 +1,20 @@
 # Logseq Typst Formula
 
-Render Logseq blocks tagged with `#Typst` as centered Typst math formulas.
+Render Logseq math formulas using the Typst typesetting engine.
 
 > DB graphs only (`supportsDBOnly: true`).
 
 ![Typst Formula preview](docs/screenshots/preview.svg)
 
+## Features
+
+- **Block renderer**: Tag a block with `#Typst` to render it as a centered Typst formula. Click the rendered formula to edit.
+- **KaTeX hijack**: Intercepts all default inline (`$...$`) and display (`$$...$$`) formula rendering, replacing KaTeX with Typst. Falls back to the other engine on error.
+- **Configurable default engine**: Choose between Typst and KaTeX as the primary renderer. If the primary fails, the other is used as fallback.
+
 ## Usage
+
+### Block renderer (tagged blocks)
 
 Add the `#Typst` tag to a normal Logseq block:
 
@@ -31,15 +39,28 @@ integral_0^1 x dif x
 
 Blocks without `#Typst` are ignored.
 
+### KaTeX hijack (inline and display formulas)
+
+When the default engine is set to "typst", all standard Logseq formulas are rendered with Typst:
+
+- Inline: `$x^2$` renders inline with surrounding text
+- Display: `$$x^2 + y^2 = z^2$$` renders centered on its own line
+
+Typst inline math mode automatically handles compact layout for fractions and other complex expressions.
+
 ## Settings
 
-| Setting                | Default | Description                        |
-| ---------------------- | ------- | ---------------------------------- |
-| Formula Font Size (pt) | 20      | Typst formula font size in points. |
+| Setting                       | Default | Description                                                                 |
+| ----------------------------- | ------- | --------------------------------------------------------------------------- |
+| Default Render Engine         | typst   | Primary engine for formula rendering. Falls back to the other on failure.   |
+| Display Formula Font Size (pt)| 20      | Font size for block/display formulas (`$$...$$` and `#Typst` blocks).       |
+| Inline Formula Font Size (pt) | 16      | Font size for inline formulas (`$...$`).                                    |
 
 ## Error Handling
 
-Typst syntax or compilation errors are displayed in the block instead of crashing the plugin.
+- If the default engine fails, the other engine is tried as fallback.
+- If both engines fail, the default engine's error is displayed.
+- For block renderer mode, Typst syntax or compilation errors are displayed in the block.
 
 ## Local Plugin Loading
 
@@ -73,10 +94,11 @@ pnpm build
 Manual checks in Logseq:
 
 - `x^2 + y^2 = z^2 #Typst` renders as a centered formula.
-- `x^2 + y^2 = z^2` remains a normal block.
-- Invalid Typst math displays a readable error message.
-- Editing a tagged block through Logseq's plugin renderer toggle shows the original block content.
+- `$x^2$` renders inline with Typst when default engine is "typst".
+- `$$x^2 + y^2 = z^2$$` renders centered with Typst.
+- Invalid Typst math falls back to KaTeX or displays a readable error.
+- Clicking a rendered block formula enters edit mode directly.
 
 ## Notes
 
-This plugin renders a whole tagged block as one Typst math formula. It does not implement mixed prose with multiple formulas, automatic formula detection for untagged blocks, full Typst document layout, external file imports, package downloads, or mobile-specific behavior.
+This plugin renders Typst math formulas in two modes: block renderer (tagged blocks) and KaTeX hijack (inline/display). It does not implement mixed prose with multiple formulas in a single block, full Typst document layout, external file imports, package downloads, or mobile-specific behavior.
